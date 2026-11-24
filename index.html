@@ -36,7 +36,9 @@ const $=i=>document.getElementById(i),P=$('panel'),M=111320;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=t=>`hsl(${Math.abs([...t].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7))%360},80%,55%)`;
 const toast=(m,ms=2500)=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)};
-let role,S,V=null,peer,conn,conns={},vids={},clockOff=0,me=null,tab=0,last='',csvRows=[],pickCid=null,testMode=false,pid=localStorage.getItem('mhs-pid')||(localStorage.setItem('mhs-pid',pid=Math.random().toString(36).slice(2,10)),pid),pCfg;
+let role,S,V=null,peer,conn,conns={},vids={},clockOff=0,me=null,tab=0,last='',csvRows=[],pickCid=null,testMode=false,pCfg;
+let pid=localStorage.getItem('mhs-pid');
+if(!pid){pid=Math.random().toString(36).slice(2,10);try{localStorage.setItem('mhs-pid',pid)}catch(e){}}
 const now=()=>Date.now()+clockOff;
 const fmt=ms=>{ms=Math.max(0,ms/1000|0);const h=ms/3600|0,m=ms%3600/60|0,s=ms%60;return(h?h+'h ':'')+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s'};
 function dist(a,b){const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
