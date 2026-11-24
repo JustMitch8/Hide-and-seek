@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Melbourne Hide & Seek</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<style>
+:root{--bg:#14161a;--fg:#eee;--card:#22262d;--acc:#ff5a4f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#top{padding:8px 12px;display:flex;justify-content:space-between;gap:8px;background:#000;font-size:13px}
+#map{flex:1;min-height:180px}
+#panel{max-height:50vh;overflow:auto;padding:10px 12px;background:var(--bg)}
+button,input,select{font:inherit;padding:8px 10px;margin:3px 2px;border-radius:8px;border:1px solid #444;background:var(--card);color:var(--fg)}
+button{cursor:pointer}button.on,button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+input,select{width:100%}input[type=checkbox]{width:auto}
+label{display:block;font-size:12px;opacity:.8;margin-top:6px}
+.card{background:var(--card);border-radius:10px;padding:8px 10px;margin:6px 0}
+video{width:100%;max-height:240px;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:5px;text-align:left;border-bottom:1px solid #333}
+.code{font-size:20px;letter-spacing:3px;color:#ffd24d}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:60px;background:#000;padding:8px 14px;border-radius:20px;z-index:9999;display:none}
+.pin{font-size:22px;text-align:center}
+</style></head><body>
+<div id="top"><b>🕵️ Melbourne Hide &amp; Seek</b><span id="stat"></span></div>
+<div id="map"></div>
+<div id="panel"></div>
+<div id="toast"></div>
+<input type="file" id="fileIn" accept="video/*" hidden>
+<script>
+const $=i=>document.getElementById(i),P=$('panel'),M=111320;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=t=>`hsl(${Math.abs([...t].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7))%360},80%,55%)`;
+const toast=(m,ms=2500)=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)};
+let role,S,V=null,peer,conn,conns={},vids={},clockOff=0,me=null,tab=0,last='',csvRows=[],pickCid=null,testMode=false,pid=localStorage.getItem('mhs-pid')||(localStorage.setItem('mhs-pid',pid=Math.random().toString(36).slice(2,10)),pid),pCfg;
+const now=()=>Date.now()+clockOff;
+const fmt=ms=>{ms=Math.max(0,ms/1000|0);const h=ms/3600|0,m=ms%3600/60|0,s=ms%60;return(h?h+'h ':'')+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s'};
+function dist(a,b){const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+
+/* ---------- map ---------- */
+const map=L.map('map').setView([-37.8136,144.9631],12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const gCh=L.layerGroup().addTo(map),gPl=L.layerGroup().addTo(map),gMe=L.layerGroup().addTo(map);
+const zCur=L.circle([0,0],{radius:1,color:'#ff3b30',fillOpacity:.05,weight:3}),zNext=L.circle([0,0],{radius:1,color:'#fff',dashArray:'8 8',fill:false,weight:2});
+let hideMk=null,setupMk=null,setupMode=false;
+map.on('click',e=>{if(setupMode)setCentre(e.latlng.lat,e.latlng.lng);else if(testMode&&role=='player')setMe(e.latlng.lat,e.latlng.lng)});
+
+/* ---------- zones ---------- */
+function genZones(h,R0,Rn,n){
+  const k=Math.cos(h.lat*Math.PI/180),toLL=c=>({lat:h.lat+c.y/M,lng:h.lng+c.x/(M*k),r:c.r}),out=[];
+  let a=Math.random()*6.283,d=Math.random()*R0*.9,c={x:d*Math.cos(a),y:d*Math.sin(a),r:R0};out.push(toLL(c));
+  for(let i=1;i<=n;i++){
+    const r=R0*Math.pow(Rn/R0,i/n),maxd=c.r-r,dh=Math.hypot(c.x,c.y);let nc=null;
+    for(let t=0;t<300&&!nc;t++){const aa=Math.random()*6.283,rr=r*Math.sqrt(Math.random()),p={x:rr*Math.cos(aa),y:rr*Math.sin(aa)};if(Math.hypot(p.x-c.x,p.y-c.y)<=maxd)nc=p}
+    if(!nc){const d2=Math.min(maxd,dh);nc=dh?{x:c.x-c.x/dh*d2,y:c.y-c.y/dh*d2}:{x:c.x,y:c.y}}
+    c={x:nc.x,y:nc.y,r};out.push(toLL(c));
+  }return out;
+}
+const lerp=(a,b,s)=>a+(b-a)*s;
+function zoneAt(z,st,total,t){
+  const n=z.length-1;if(!st)return{cur:z[0],next:z[1]||z[0],sh:false,tn:null};
+  const e=t-st;if(e>=total)return{cur:z[n],next:z[n],sh:false,tn:null};
+  const D=total/n,i=Math.floor(e/D),f=(e-i*D)/D,a=z[i],b=z[i+1];
+  if(f<.5)return{cur:a,next:b,sh:false,tn:i*D+D/2-e};
+  const s=(f-.5)*2;return{cur:{lat:lerp(a.lat,b.lat,s),lng:lerp(a.lng,b.lng,s),r:lerp(a.r,b.r,s)},next:b,sh:true,tn:(i+1)*D-e};
+}
+
+/* ---------- CSV ---------- */
+function parseCSV(t){const rows=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==','){r.push(f);f=''}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>y.trim()))}
+function toChallenges(rows){
+  if(rows.length&&/^name$/i.test(rows[0][0].trim()))rows=rows.slice(1);
+  return rows.map((r,i)=>{let lat,lng,desc,pts;
+    if(r.length>=5){lat=+r[1];lng=+r[2];desc=r[3];pts=+r[4]}
+    else{const l=(r[1]||'').trim().split(/[,\s]+/);lat=+l[0];lng=+l[1];desc=r[2];pts=+r[3]}
+    return{id:'c'+i,name:(r[0]||'').trim(),lat,lng,desc:(desc||'').trim(),pts:pts||0}}).filter(c=>isFinite(c.lat)&&isFinite(c.lng)&&c.name);
+}
+const SAMPLE=`Name,Location,Description,Points
+Flinders St Steps,"-37.8183,144.9671","Do a team photo-shoot on the steps pretending to wait for a train",10
+Hosier Lane,"-37.8168,144.9690","Find the biggest piece of street art and recreate it with your bodies",20
+Queen Vic Market,"-37.8076,144.9568","Buy something under $3 and give it to a stranger",30
+State Library,"-37.8097,144.9653","Read a random page of a book aloud on the lawn",15
+Eureka Skydeck,"-37.8211,144.9642","Film a 20s dramatic 'I can see the hider' monologue",25
+MCG,"-37.8200,144.9834","Do a victory lap of the Gate 2 statues",25
+Botanic Gardens,"-37.8304,144.9796","Balance a stick on your finger for 10 seconds",15
+Melbourne Museum,"-37.8033,144.9717","Dance with the dinosaur skeleton out front",20
+St Kilda Pier,"-37.8672,144.9737","Chant for the penguins",40`;
+
+/* ---------- home / setup ---------- */
+function home(){
+  setupMode=false;role=null;[zCur,zNext].forEach(z=>map.removeLayer(z));
+  const pc=JSON.parse(localStorage.getItem('mhs-player')||'null');
+  P.innerHTML=`<h3>Welcome</h3><button class="pri" onclick="setup()">🎯 Host a game (I'm the hider)</button>
+  <button onclick="joinForm()">🏃 Join a game</button>
+  ${localStorage.getItem('mhs-admin')?'<button onclick="resume()">↩ Resume my hosted game</button>':''}
+  ${pc?`<button onclick="startPlayer(pCfg=JSON.parse(localStorage.getItem('mhs-player')))">↩ Rejoin ${esc(pc.code)} as ${esc(pc.name)}</button>`:''}
+  <p style="opacity:.7;font-size:12px">PoC: no security. Host keeps this page open during the game.</p>`;
+}
+function setCentre(lat,lng){
+  S0.center={lat,lng};if(setupMk)setupMk.setLatLng([lat,lng]);else setupMk=L.marker([lat,lng],{icon:L.divIcon({html:'<div class=pin>📍</div>',className:''})}).addTo(map);
+  $('cen').textContent=lat.toFixed(5)+', '+lng.toFixed(5);
+}
+let S0={};
+function setup(){
+  S0={};setupMode=true;csvRows=[];
+  P.innerHTML=`<h3>Configure game</h3>
+  <b>Hiding spot / zone centre:</b> <span id="cen">tap the map to set</span><br>
+  <button onclick="navigator.geolocation.getCurrentPosition(p=>{setCentre(p.coords.latitude,p.coords.longitude);map.setView([p.coords.latitude,p.coords.longitude],14)},e=>toast(e.message))">📍 Use my location</button>
+  <div class="row"><div><label>Starting zone radius (km)</label><input id="R0" type="number" step="any" value="3"></div>
+  <div><label>Final zone radius (m)</label><input id="Rn" type="number" step="any" value="150"></div>
+  <div><label>Total game time (minutes)</label><input id="tot" type="number" step="any" value="120"></div>
+  <div><label>Number of zone closures</label><input id="nz" type="number" min="1" value="6"></div></div>
+  <label>Challenge release</label>
+  <select id="mode"><option value="all">All at the start</option><option value="interval">One every X minutes</option><option value="batch">Batch of B every X minutes</option><option value="constant">Keep N unsolved challenges always available</option></select>
+  <div class="row"><div><label>Batch size B</label><input id="rb" type="number" min="1" value="3"></div>
+  <div><label>Every X minutes</label><input id="re" type="number" step="any" value="10"></div>
+  <div><label>N (constant mode)</label><input id="rn" type="number" min="1" value="3"></div></div>
+  <label><input type="checkbox" id="shuf"> Shuffle challenge release order</label>
+  <label>Challenges CSV (Name, Location "lat,lng", Description, Points)</label>
+  <input type="file" id="csv" accept=".csv,text/csv"><button onclick="useSample()">Use sample Melbourne CSV</button>
+  <div id="csvinfo"></div>
+  <button class="pri" onclick="createGame()">Create game</button> <button onclick="home()">Back</button>`;
+  $('csv').onchange=async e=>{const f=e.target.files[0];if(f)loadCsv(await f.text())};
+}
+function useSample(){loadCsv(SAMPLE)}
+function loadCsv(t){csvRows=toChallenges(parseCSV(t));$('csvinfo').textContent=csvRows.length+' challenges loaded';
+  gCh.clearLayers();csvRows.forEach(c=>L.circleMarker([c.lat,c.lng],{radius:7,color:'#ffd24d'}).bindTooltip(c.name).addTo(gCh))}
+function createGame(){
+  if(!S0.center)return toast('Set the hiding spot first');
+  const g=i=>+$(i).value,R0=g('R0')*1000,Rn=g('Rn'),n=Math.max(1,g('nz')|0),tot=g('tot')*60000;
+  if(!(R0>0&&Rn>0&&tot>0))return toast('Check zone numbers');
+  let ch=csvRows.slice();if($('shuf').checked)ch.sort(()=>Math.random()-.5);
+  const mode=$('mode').value;
+  S={code:Math.random().toString(36).slice(2,7).toUpperCase(),cfg:{center:S0.center,R0,Rn:Math.min(Rn,R0),n,total:tot,rel:{mode,b:mode=='interval'?1:g('rb'),e:g('re'),n:g('rn')}},
+    zones:null,challenges:ch,startedAt:null,ended:false,extra:0,players:{},teams:{},subs:[]};
+  S.zones=genZones(S.cfg.center,R0,S.cfg.Rn,n);
+  setupMode=false;if(setupMk){map.removeLayer(setupMk);setupMk=null}
+  startHost();
+}
+function resume(){S=JSON.parse(localStorage.getItem('mhs-admin'));startHost()}
+
+/* ---------- HOST ---------- */
+function startHost(){
+  role='admin';tab=0;last='';gCh.clearLayers();chSig='';
+  P.innerHTML='<div id="tabs"></div><div id="tab"></div>';
+  peer=new Peer('mhs-'+S.code);
+  peer.on('error',e=>toast('Network: '+e.type+(e.type=='unavailable-id'?' (game already open elsewhere?)':''),5000));
+  peer.on('connection',c=>c.on('data',m=>onMsg(c,m)));
+  hideMk=L.marker([S.cfg.center.lat,S.cfg.center.lng],{icon:L.divIcon({html:'<div class=pin>🕵️</div>',className:''})}).addTo(map);
+  map.setView([S.cfg.center.lat,S.cfg.center.lng],12);
+  zCur.addTo(map);zNext.addTo(map);
+  broadcast();setInterval(()=>role=='admin'&&broadcast(),2000);
+}
+function vis(){
+  const r=S.cfg.rel,n=S.challenges.length;if(!S.startedAt)return 0;let v;
+  if(r.mode=='all')v=n;else if(r.mode=='constant')v=r.n+new Set(S.subs.filter(s=>s.status=='approved').map(s=>s.cid)).size;
+  else v=r.b*(1+Math.floor((Date.now()-S.startedAt)/(r.e*6e4)));
+  return Math.min(n,v+S.extra);
+}
+function board(){
+  const b={};Object.keys(S.teams).forEach(t=>b[t]={team:t,a:0,p:0});
+  S.subs.forEach(s=>{const c=S.challenges.find(x=>x.id==s.cid);if(!c||!b[s.team])return;if(s.status=='approved')b[s.team].a+=c.pts;if(s.status=='pending')b[s.team].p+=c.pts});
+  return Object.values(b).sort((x,y)=>y.a-x.a||y.p-x.p);
+}
+const base=()=>({now:Date.now(),started:!!S.startedAt,startedAt:S.startedAt,total:S.cfg.total,ended:S.ended,board:board()});
+function adminView(){const v=vis();return{...base(),zones:S.zones,hide:S.cfg.center,
+  challenges:S.challenges.map((c,i)=>{const sb=S.subs.filter(s=>s.cid==c.id);return{...c,rel:i<v,st:sb.some(s=>s.status=='approved')?'approved':sb.some(s=>s.status=='pending')?'pending':''}}),
+  players:Object.entries(S.players).map(([id,p])=>({id,...p}))}}
+function viewFor(id){
+  const p=S.players[id];if(!p)return null;const t=p.team&&S.teams[p.team];
+  const status=!t?'denied':t.members.includes(id)?(t.leader==id?'leader':'member'):'pending';
+  const v={...base(),zones:S.startedAt?S.zones:null,me:{status,team:p.team},challenges:[],mates:[],pend:[]};
+  if(status=='leader'||status=='member'){
+    const n=vis();
+    v.challenges=S.challenges.slice(0,n).map(c=>{const sb=S.subs.filter(s=>s.cid==c.id&&s.team==p.team);
+      return{...c,st:sb.some(s=>s.status=='approved')?'approved':sb.some(s=>s.status=='pending')?'pending':sb.length?'denied':''}});
+    v.mates=t.members.filter(m=>m!=id&&S.players[m]).map(m=>({name:S.players[m].name,lat:S.players[m].lat,lng:S.players[m].lng}));
+    v.members=t.members.map(m=>S.players[m]?.name);
+    if(status=='leader')v.pend=t.pending.map(m=>({pid:m,name:S.players[m]?.name}));
+  }return v;
+}
+function onMsg(c,m){
+  try{
+    if(m.t=='join'){conns[m.pid]=c;const p=S.players[m.pid]=S.players[m.pid]||{};Object.assign(p,{name:m.name,team:m.team,seen:Date.now()});
+      if(m.lat!=null){p.lat=m.lat;p.lng=m.lng}
+      let t=S.teams[m.team];if(!t)S.teams[m.team]={leader:m.pid,members:[m.pid],pending:[]};
+      else if(!t.members.includes(m.pid)&&!t.pending.includes(m.pid))t.pending.push(m.pid)}
+    else{const p=S.players[m.pid];if(!p)return;p.seen=Date.now();
+      if(m.t=='loc'){p.lat=m.lat;p.lng=m.lng}
+      if(m.t=='sub'&&!S.subs.some(s=>s.team==p.team&&s.cid==m.cid&&s.status!='denied')){
+        const id=Date.now()+Math.random().toString(36).slice(2,5);
+        vids[id]=URL.createObjectURL(new Blob([m.video],{type:m.type||'video/mp4'}));
+        S.subs.push({id,pid:m.pid,team:p.team,cid:m.cid,status:'pending',t:Date.now()});toast('New video from '+p.name)}
+      if(m.t=='resolve'){const t=S.teams[p.team];if(t&&t.leader==m.pid&&t.pending.includes(m.who)){
+        t.pending=t.pending.filter(x=>x!=m.who);if(m.ok)t.members.push(m.who);else S.players[m.who].team=null}}}
+    const v=viewFor(m.pid);if(v&&c.open)c.send({t:'state',...v});
+    refresh();
+  }catch(e){console.error(e)}
+}
+function broadcast(){
+  for(const id in conns){const c=conns[id];if(c.open){const v=viewFor(id);if(v)c.send({t:'state',...v})}}
+  try{localStorage.setItem('mhs-admin',JSON.stringify(S))}catch(e){}
+  refresh();
+}
+const startGame=()=>{S.startedAt=Date.now();S.ended=false;broadcast()};
+const endGame=()=>{S.ended=true;broadcast()};
+const relNext=()=>{S.extra++;broadcast()};
+const rs=(id,ok)=>{S.subs.find(s=>s.id==id).status=ok?'approved':'denied';broadcast()};
+
+/* ---------- PLAYER ---------- */
+function joinForm(){
+  const p=JSON.parse(localStorage.getItem('mhs-player')||'{}');
+  P.innerHTML=`<h3>Join game</h3><label>Game code</label><input id="jc" value="${esc(p.code||'')}" style="text-transform:uppercase">
+  <label>Your username</label><input id="jn" value="${esc(p.name||'')}">
+  <label>Team code (new code = you create the team and approve joiners)</label><input id="jt" value="${esc(p.team||'')}">
+  <button class="pri" onclick="doJoin()">Join</button><button onclick="home()">Back</button>`;
+}
+function doJoin(){
+  const c={code:$('jc').value.trim().toUpperCase(),name:$('jn').value.trim(),team:$('jt').value.trim().toUpperCase()};
+  if(!c.code||!c.name||!c.team)return toast('Fill in all fields');
+  localStorage.setItem('mhs-player',JSON.stringify(c));pCfg=c;startPlayer(c);
+}
+function startPlayer(c){
+  role='player';tab=0;last='';V=null;pCfg=c;
+  P.innerHTML='<div id="tabs"></div><div id="tab"></div>';renderPanel();
+  if(peer)peer.destroy();
+  peer=new Peer();
+  peer.on('error',e=>{toast('Network: '+e.type,4000);if(e.type=='peer-unavailable')$('stat').textContent='Game code not found'});
+  const connect=()=>{
+    conn=peer.connect('mhs-'+c.code,{reliable:true});
+    conn.on('open',()=>{$('stat').textContent='Connected';sendJoin()});
+    conn.on('data',d=>{if(d.t=='state'){V=d;clockOff=d.now-Date.now();
+      if(d.me.status=='denied'){toast('Team leader denied your request');localStorage.removeItem('mhs-player');return joinForm()}
+      refresh()}});
+    conn.on('close',()=>{$('stat').textContent='Reconnecting…';setTimeout(()=>role=='player'&&!peer.destroyed&&connect(),3000)});
+  };
+  peer.on('open',connect);
+  if(!startPlayer.w){startPlayer.w=1;navigator.geolocation?.watchPosition(p=>{if(!testMode)setMe(p.coords.latitude,p.coords.longitude)},e=>toast('Location: '+e.message),{enableHighAccuracy:true})}
+}
+const sendJoin=()=>conn?.open&&conn.send({t:'join',pid,...pCfg,lat:me?.lat,lng:me?.lng});
+function setMe(lat,lng){me={lat,lng};if(conn?.open)conn.send({t:'loc',pid,lat,lng});drawMe()}
+setInterval(()=>{if(role=='player'&&me&&conn?.open)conn.send({t:'loc',pid,...me})},10000);
+function drawMe(){gMe.clearLayers();if(me&&role=='player')L.circleMarker([me.lat,me.lng],{radius:9,color:'#fff',fillColor:'#2d8cff',fillOpacity:1}).bindTooltip('You').addTo(gMe)}
+function pick(cid){pickCid=cid;$('fileIn').value='';$('fileIn').click()}
+$('fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  if(f.size>80e6)return toast('Video too big (80MB max for PoC)');
+  toast('Uploading '+(f.size/1e6).toFixed(1)+'MB…',8000);
+  conn.send({t:'sub',pid,cid:pickCid,video:await f.arrayBuffer(),type:f.type});map.closePopup()};
+const resolve=(who,ok)=>conn.send({t:'resolve',pid,who,ok});
+
+/* ---------- render ---------- */
+let chSig='';
+function refresh(){
+  if(role=='admin')V=adminView();if(!V)return;
+  drawChallenges();drawPlayers();renderPanel();tick();
+}
+function drawChallenges(){
+  const sig=JSON.stringify(V.challenges.map(c=>[c.id,c.st,c.rel,V.started]));if(sig==chSig)return;chSig=sig;gCh.clearLayers();
+  V.challenges.forEach(c=>{if(role=='admin'&&!c.rel&&false)return;
+    const colr=c.st=='approved'?'#34c759':c.st=='pending'?'#ff9f0a':c.rel===false?'#888':'#ffd24d';
+    const btn=role=='player'&&V.started&&!V.ended&&c.st!='approved'&&c.st!='pending'?`<br><button class=pri onclick="pick('${c.id}')">🎥 Submit video</button>`:'';
+    L.circleMarker([c.lat,c.lng],{radius:10,color:'#000',weight:2,fillColor:colr,fillOpacity:.95})
+     .bindPopup(`<b>${esc(c.name)}</b> · ${c.pts} pts${c.rel===false?' (not released)':''}<br>${esc(c.desc)}<br><i>${c.st||'not done'}</i>${btn}`).addTo(gCh)});
+}
+function drawPlayers(){
+  gPl.clearLayers();
+  const list=role=='admin'?V.players:V.mates;
+  list.forEach(p=>{if(p.lat==null)return;L.circleMarker([p.lat,p.lng],{radius:8,color:'#fff',fillColor:col(p.team||'mate'),fillOpacity:1})
+    .bindTooltip(esc(p.name)+(p.team?' ('+esc(p.team)+')':''),{permanent:true,direction:'top'}).addTo(gPl)});
+}
+function tick(){
+  if(!V||!V.zones)return;
+  const z=zoneAt(V.zones,V.startedAt,V.total,now());
+  zCur.setLatLng([z.cur.lat,z.cur.lng]).setRadius(z.cur.r);
+  zNext.setLatLng([z.next.lat,z.next.lng]).setRadius(z.next.r);
+  let s=V.ended?'🏁 GAME OVER':!V.started?'Waiting to start':(z.tn==null?'Final zone':(z.sh?'⚠️ Zone closing: ':'Next closure in ')+fmt(z.tn));
+  if(role=='player'&&me&&V.started&&!V.ended)s=(dist(me,z.cur)<=z.cur.r?'✅ In zone · ':'🔥 OUTSIDE ZONE · ')+s;
+  $('stat').textContent=s;
+}
+setInterval(tick,1000);
+const pc=()=>S?S.subs.filter(s=>s.status=='pending').length:0;
+function renderPanel(){
+  const T=role=='admin'?['Game','Review'+(pc()?` (${pc()})`:''),'Players','Board']:['Challenges','Team','Board'];
+  $('tabs').innerHTML=T.map((t,i)=>`<button class="${i==tab?'on':''}" onclick="tab=${i};last='';renderPanel()">${t}</button>`).join('');
+  if(!V){$('tab').innerHTML='<p>Connecting…</p>';return}
+  const h=(role=='admin'?[tGame,tReview,tPlayers,tBoard]:[tCh,tTeam,tBoard])[tab]();
+  if(h!=last){$('tab').innerHTML=h;last=h}
+}
+const tBoard=()=>`<table><tr><th>Team</th><th>Approved</th><th>Pending</th></tr>${V.board.map(b=>`<tr><td style="color:${col(b.team)}">${esc(b.team)}</td><td><b>${b.a}</b></td><td>+${b.p}</td></tr>`).join('')||'<tr><td colspan=3>No teams yet</td></tr>'}</table>`;
+function tGame(){
+  const r=S.cfg.rel,rl={all:'all at start',interval:`1 every ${r.e} min`,batch:`${r.b} every ${r.e} min`,constant:`${r.n} unsolved at all times`}[r.mode],rel=V.challenges.filter(c=>c.rel).length;
+  return`<p>Game code: <span class="code">${S.code}</span><br><small>Give this to players. Keep this page open.</small></p>
+  <p>Players: ${Object.keys(S.players).length} · Teams: ${Object.keys(S.teams).length}<br>Challenges released: ${rel}/${V.challenges.length} (${rl})<br>
+  Zone: ${(S.cfg.R0/1000).toFixed(1)}km → ${S.cfg.Rn}m over ${S.cfg.total/6e4} min, ${S.cfg.n} closures</p>
+  ${!S.startedAt?'<button class="pri" onclick="startGame()">▶ Start game</button>':S.ended?'<b>Game ended.</b>':'<button onclick="endGame()">⏹ End game</button>'}
+  ${S.startedAt&&!S.ended?'<button onclick="relNext()">➕ Release next challenge now</button>':''}`;
+}
+function tReview(){
+  const q=S.subs.filter(s=>s.status=='pending');
+  const hist=S.subs.filter(s=>s.status!='pending').length;
+  return(q.length?q.map(s=>{const c=S.challenges.find(x=>x.id==s.cid)||{},p=S.players[s.pid]||{};
+    return`<div class="card"><b>${esc(c.name)}</b> · ${c.pts} pts<br>${esc(p.name)} (team ${esc(s.team)})<br>
+    ${vids[s.id]?`<video src="${vids[s.id]}" controls playsinline></video>`:'<i>video lost (host page was reloaded)</i>'}<br>
+    <button class="pri" onclick="rs('${s.id}',1)">✅ Approve</button><button onclick="rs('${s.id}',0)">❌ Deny</button></div>`}).join(''):'<p>No pending submissions.</p>')+`<small>${hist} already reviewed</small>`;
+}
+const tPlayers=()=>V.players.map(p=>`<div class="card"><b style="color:${col(p.team||'')}">${esc(p.name)}</b> · team ${esc(p.team)}${S.teams[p.team]?.leader==p.id?' ⭐':''}<br><small>${p.lat!=null?`<a href="#" onclick="map.setView([${p.lat},${p.lng}],16);return false" style="color:#8cf">${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</a>`:'no location'} · seen ${fmt(Date.now()-(p.seen||0))} ago</small></div>`).join('')||'<p>No players yet.</p>';
+function tCh(){
+  if(V.me.status=='pending')return'<p>⏳ Waiting for your team leader to approve you…</p>';
+  if(!V.started)return'<p>Lobby – waiting for the hider to start the game.</p>';
+  return(V.ended?'<p><b>🏁 Game over!</b></p>':'')+(V.challenges.map(c=>`<div class="card"><b>${esc(c.name)}</b> · ${c.pts} pts <small>${{approved:'✅ approved',pending:'⏳ pending',denied:'❌ denied – retry',"":''}[c.st]}</small><br>${esc(c.desc)}<br>
+    <button onclick="map.setView([${c.lat},${c.lng}],17)">📍 Show</button>${!V.ended&&c.st!='approved'&&c.st!='pending'?`<button class="pri" onclick="pick('${c.id}')">🎥 Submit video</button>`:''}</div>`).join('')||'<p>No challenges released yet.</p>');
+}
+function tTeam(){
+  return`<p>Team: <span class="code">${esc(V.me.team)}</span> ${V.me.status=='leader'?'⭐ leader':''}</p>
+  ${V.me.status=='pending'?'<p>⏳ Waiting for approval…</p>':`<p>Members: ${(V.members||[]).map(esc).join(', ')}</p>`}
+  ${V.pend.map(p=>`<div class="card">${esc(p.name)} wants to join <button class="pri" onclick="resolve('${p.pid}',true)">Accept</button><button onclick="resolve('${p.pid}',false)">Deny</button></div>`).join('')}
+  <label><input type="checkbox" ${testMode?'checked':''} onchange="testMode=this.checked;toast(testMode?'Tap map to set your location':'Using GPS')"> Test mode: tap map to fake my location</label>
+  <button onclick="localStorage.removeItem('mhs-player');location.reload()">Leave game</button>`;
+}
+home();
+</script></body></html>
