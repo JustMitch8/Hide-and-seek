@@ -7,14 +7,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <style>
-:root{--glass:rgba(18,20,27,.84);--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--fg:#eef0f6;--mut:#9aa1b2;--acc:#5b8cff;--acc2:#7a5bff;--bad:#ff5d5d;--ok:#2ecc71;--warn:#f5a524}
+:root{--glass:rgba(18,20,27,.93);--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--fg:#eef0f6;--mut:#9aa1b2;--acc:#5b8cff;--acc2:#7a5bff;--bad:#ff5d5d;--ok:#2ecc71;--warn:#f5a524}
 body.basic{--glass:#14161a;--card:#22262d;--line:#444;--acc:#ff5a4f;--acc2:#ff5a4f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;background:#0b0d12;color:var(--fg);overflow:hidden}
 #map{position:absolute;inset:0;background:#0b0d12}
 #top{position:absolute;z-index:1000;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;flex-wrap:wrap;align-items:center;gap:8px;pointer-events:none}
 #top>*{pointer-events:auto}
-.gl{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line)}
+.gl{background:var(--glass);border:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;font-weight:650}
 .brand small{color:var(--mut);font-weight:500}
 #theme{margin-left:auto;padding:8px 12px}
@@ -28,7 +28,7 @@ html,body{height:100%;margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"I
 body.basic{display:flex;flex-direction:column;background:#14161a}
 body.basic #map{position:relative;flex:1;min-height:180px}
 body.basic #top{position:static;background:#000;padding:8px 12px;justify-content:space-between}
-body.basic .gl{background:none;border:0;backdrop-filter:none;border-radius:0;padding:0}
+body.basic .gl{background:none;border:0;border-radius:0;padding:0}
 body.basic #theme{margin-left:0;padding:6px 10px}
 body.basic #sheet{position:static;max-height:50vh;border-radius:0;box-shadow:none;background:#14161a}
 body.basic #grab{display:none}body.basic #sheet.min #panel{display:block}
@@ -41,7 +41,7 @@ input,select{width:100%}input[type=checkbox]{width:auto;margin-right:6px}
 input:focus,select:focus{border-color:var(--acc)}
 label{display:block;font-size:12px;color:var(--mut);margin:10px 0 2px;font-weight:600}
 h3{margin:4px 0 8px;font-size:18px}h4{margin:14px 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.tabs{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.05);border-radius:14px;margin:2px 0 10px;position:sticky;top:0;z-index:2;backdrop-filter:blur(8px)}
+.tabs{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.05);border-radius:14px;margin:2px 0 10px;position:sticky;top:0;z-index:2;}
 .tabs{overflow-x:auto}.tabs button{flex:1 0 auto;white-space:nowrap;justify-content:center;background:none;border:0;margin:0;padding:8px 6px;color:var(--mut);font-size:14px}
 .tabs button.on{color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
@@ -53,13 +53,13 @@ video{width:100%;max-height:240px;border-radius:10px;margin:6px 0}
 table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;text-align:left;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--mut)}
 .code{font-size:24px;letter-spacing:4px;font-weight:700;color:var(--acc)}
 .mut{color:var(--mut);font-size:13px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);background:var(--glass);border:1px solid var(--line);padding:9px 16px;border-radius:99px;z-index:9999;display:none;backdrop-filter:blur(12px)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);background:var(--glass);border:1px solid var(--line);padding:9px 16px;border-radius:99px;z-index:9999;display:none;}
 .me{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;animation:pu 2s infinite}
 @keyframes pu{0%{box-shadow:0 0 0 0 rgba(59,130,246,.6)}70%,100%{box-shadow:0 0 0 18px rgba(59,130,246,0)}}
 .hidemk{color:#ff5d5d;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .leaflet-top{top:calc(env(safe-area-inset-top,0px) + 60px)}
 body.basic .leaflet-top{top:0}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--glass);color:var(--fg);border:1px solid var(--line);backdrop-filter:blur(12px)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--glass);color:var(--fg);border:1px solid var(--line);}
 .leaflet-popup-content{margin:12px 14px}.leaflet-popup-close-button{color:var(--mut)!important}
 .leaflet-tooltip{background:var(--glass);color:var(--fg);border:1px solid var(--line);box-shadow:none;font-weight:600}
 .leaflet-tooltip-top:before{border-top-color:var(--line)}
@@ -70,7 +70,7 @@ body.basic .leaflet-top{top:0}
 #cd.vg{box-shadow:inset 0 0 120px 20px rgba(255,60,60,.35);animation:vg 2s infinite}@keyframes vg{50%{box-shadow:inset 0 0 160px 40px rgba(255,60,60,.55)}}
 #cd .num{font-size:34vw;font-weight:800;color:#fff;text-shadow:0 0 40px rgba(255,60,60,.9);animation:pop 1s ease-out forwards}
 @keyframes pop{0%{transform:scale(1.6);opacity:0}15%{opacity:1}100%{transform:scale(.8);opacity:0}}
-#end{position:fixed;inset:0;z-index:3000;background:rgba(6,7,10,.94);backdrop-filter:blur(10px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#end{position:fixed;inset:0;z-index:3000;background:rgba(6,7,10,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 #end.show{display:flex}#end .t1{font-size:13vw;font-weight:800;letter-spacing:.04em;animation:slam .8s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes slam{0%{transform:scale(3);opacity:0}100%{transform:scale(1);opacity:1}}
 #end .t2{opacity:0;animation:fin .8s 2.2s forwards;width:100%;max-width:420px}@keyframes fin{to{opacity:1}}
@@ -121,7 +121,7 @@ if(!pid){pid=Math.random().toString(36).slice(2,10);try{localStorage.setItem('mh
 const now=()=>Date.now()+clockOff;
 
 /* ---------- map (continuous zoom, canvas vectors so overlays track the map) ---------- */
-const map=L.map('map',{zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:90,zoomControl:false,preferCanvas:true,renderer:L.canvas({padding:.6}),attributionControl:false}).setView([-37.8136,144.9631],12);
+const map=L.map('map',{zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:120,wheelDebounceTime:30,zoomControl:false,renderer:L.svg({padding:.5}),attributionControl:false}).setView([-37.8136,144.9631],12);
 L.control.attribution({position:'topright',prefix:false}).addTo(map);
 const TILES={modern:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,keepBuffer:6,updateWhenZooming:false,attribution:'© OpenStreetMap © CARTO'}),
  basic:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:6,updateWhenZooming:false,attribution:'© OpenStreetMap'})};
@@ -135,7 +135,7 @@ const zMask=L.polygon([BIG,[]],{stroke:false,fillColor:'#ff3b3b',fillOpacity:.22
  zCur=L.circle([0,0],{radius:1,color:'#ff5d5d',fill:false,weight:3,interactive:false}),
  zNext=L.circle([0,0],{radius:1,color:'#fff',dashArray:'8 8',fill:false,weight:2,opacity:.8,interactive:false});
 const go=(lat,lng,z=17)=>map.flyTo([lat,lng],z,{duration:.8});
-map.on('click',e=>{if(setupMode)setCentre(e.latlng.lat,e.latlng.lng);else if(testMode&&role=='player')setMe(e.latlng.lat,e.latlng.lng)});
+map.on('click',e=>{if(setupMode)setCentre(e.latlng.lat,e.latlng.lng);else if(testMode&&role=='player')setMe(e.latlng.lat,e.latlng.lng);else if(role=='admin'&&pinMode)setPin(e.latlng.lat,e.latlng.lng)});
 const dIcon=(h,w,hh,ax,ay)=>L.divIcon({html:h,className:'',iconSize:[w,hh],iconAnchor:[ax,ay],popupAnchor:[0,-ay+6]});
 const pinIcon=(c,g)=>dIcon(`<svg width="32" height="42" viewBox="0 0 30 40"><path d="M15 38C15 38 2 25 2 14a13 13 0 0126 0c0 11-13 24-13 24z" fill="${c}" stroke="#fff" stroke-width="2"/><g transform="translate(6 5) scale(.75)" stroke="#fff" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${IC[g]}</g></svg>`,32,42,16,40);
 
@@ -188,6 +188,7 @@ St Kilda Pier,"-37.8672,144.9737","Chant for the penguins",40`;
 let RC=null,showTrails=true,seen=null,wl=null,endShown=false,lastOut=0,prevOut=false,warned={},cdLast=-1;
 const rp={t:0,play:false,speed:60,iv:null,items:[],R:null,on:false};
 const gTr=L.layerGroup().addTo(map),gRep=L.layerGroup().addTo(map),trailLines={};
+const plM={};let lastZk=null,pinMode=false,newPin=null,newMk=null;
 const AL=Object.assign({haptic:true,sound:true,zone:true,out:true},JSON.parse(localStorage.getItem('mhs-alerts')||'{}'));
 const setAl=(k,v)=>{AL[k]=v;localStorage.setItem('mhs-alerts',JSON.stringify(AL))};
 let _ac;const ac=()=>_ac||(_ac=(window.AudioContext||window.webkitAudioContext)?new(window.AudioContext||window.webkitAudioContext)():null);
@@ -203,7 +204,7 @@ const dm=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km';
 function brg(a,b){const r=Math.PI/180,y=Math.sin((b.lng-a.lng)*r)*Math.cos(b.lat*r),x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r);return(Math.atan2(y,x)/r+360)%360}
 
 /* ---------- home / setup ---------- */
-function clearGame(){[zMask,zCur,zNext].forEach(z=>map.removeLayer(z));[gCh,gPl,gMe,gTr,gRep].forEach(g=>g.clearLayers());Object.keys(trailLines).forEach(k=>delete trailLines[k]);
+function clearGame(){[zMask,zCur,zNext].forEach(z=>map.removeLayer(z));[gCh,gPl,gMe,gTr,gRep].forEach(g=>g.clearLayers());Object.keys(trailLines).forEach(k=>delete trailLines[k]);Object.keys(plM).forEach(k=>delete plM[k]);lastZk=null;if(newMk)map.removeLayer(newMk);pinMode=false;newPin=null;newMk=null;
   if(hideMk){map.removeLayer(hideMk);hideMk=null}if(setupMk){map.removeLayer(setupMk);setupMk=null}
   clearInterval(rp.iv);rp.on=false;rp.R=null;RC=null;seen=null;endShown=false;warned={};prevOut=false;cdLast=-1;chSig='';
   $('end').className='';$('cd').innerHTML='';$('cd').className='';$('clock').innerHTML='';}
@@ -274,15 +275,16 @@ function startHost(){
 }
 function vis(){
   const r=S.cfg.rel,n=S.challenges.length;if(!S.startedAt)return 0;let v;
-  if(r.mode=='all')v=n;else if(r.mode=='constant')v=r.n+new Set(S.subs.filter(s=>s.status=='approved').map(s=>s.cid)).size;
+  if(r.mode=='all')v=n;else if(r.mode=='constant')v=r.n+new Set(S.subs.filter(s=>s.status=='approved'&&s.cid!='hider').map(s=>s.cid)).size;
   else v=r.b*(1+Math.floor((Date.now()-S.startedAt)/(r.e*6e4)));
   return Math.min(n,v+S.extra);
 }
 const chOf=cid=>cid=='hider'?{id:'hider',name:'Hider sighting',pts:S.cfg.hp||0}:S.challenges.find(x=>x.id==cid);
+const compOf=cid=>(cid=='hider'?'all':(chOf(cid)||{}).comp||S.cfg.comp);
 const bonusOf=cid=>{const b=S.bonus[cid];return b&&b.until>Date.now()?b:null};
 function award(s){
   const c=chOf(s.cid);if(!c)return{b:0,k:0,m:1,tot:0};const bo=S.bonus[s.cid],m=bo&&s.t<=bo.until?bo.mult:1,b=c.pts*m;let k=0;
-  if((S.cfg.comp=='all'||s.cid=='hider')&&s.status=='approved'){const rk=S.subs.filter(o=>o.cid==s.cid&&o.status=='approved'&&o.t<s.t).length,pct=S.cfg.rk[rk];if(pct)k=Math.round(c.pts*pct/100)}
+  if(compOf(s.cid)=='all'&&s.status=='approved'){const rk=S.subs.filter(o=>o.cid==s.cid&&o.status=='approved'&&o.t<s.t).length,pct=S.cfg.rk[rk];if(pct)k=Math.round(c.pts*pct/100)}
   return{b,k,m,tot:b+k};
 }
 function board(){
@@ -294,14 +296,14 @@ function board(){
 function stFor(cid,team){
   const sb=S.subs.filter(s=>s.cid==cid),mine=sb.filter(s=>s.team==team);
   if(mine.some(s=>s.status=='approved'))return'approved';
-  if(cid!='hider'&&S.cfg.comp=='first'&&sb.some(s=>s.status=='approved'))return'taken';
+  if(compOf(cid)=='first'&&sb.some(s=>s.status=='approved'))return'taken';
   if(mine.some(s=>s.status=='pending'))return'pending';
   return mine.length?'denied':'';
 }
 const base=()=>({now:Date.now(),started:!!S.startedAt,startedAt:S.startedAt,total:S.cfg.total,ended:S.ended,endedAt:S.endedAt,prox:S.cfg.prox,rk:S.cfg.rk,comp:S.cfg.comp,board:board()});
-const isRel=(c,i,v)=>i<v||S.forced.includes(c.id);
+const isRel=(c,i,v)=>c.at?c.at<=Date.now():(i<v||S.forced.includes(c.id));
 function adminView(){const v=vis();return{...base(),zones:S.zones,hide:S.cfg.center,
-  challenges:S.challenges.map((c,i)=>{const sb=S.subs.filter(s=>s.cid==c.id);return{...c,rel:isRel(c,i,v),bonus:bonusOf(c.id),st:sb.some(s=>s.status=='approved')?'approved':sb.some(s=>s.status=='pending')?'pending':''}}),
+  challenges:S.challenges.map((c,i)=>{const sb=S.subs.filter(s=>s.cid==c.id);return{...c,rel:isRel(c,i,v),expired:!!(c.exp&&c.exp<Date.now()),bonus:bonusOf(c.id),st:sb.some(s=>s.status=='approved')?'approved':sb.some(s=>s.status=='pending')?'pending':''}}),
   players:Object.entries(S.players).map(([id,p])=>({id,...p}))}}
 function feedFor(id,team){
   const f=[];
@@ -318,7 +320,7 @@ function viewFor(id){
   const v={...base(),zones:S.startedAt?S.zones:null,me:{status,team:p.team},challenges:[],mates:[],pend:[],feed:[],hider:null};
   if(status=='leader'||status=='member'){
     const n=vis();
-    v.challenges=S.challenges.filter((c,i)=>isRel(c,i,n)).map(c=>({...c,st:stFor(c.id,p.team),bonus:bonusOf(c.id)}));
+    v.challenges=S.challenges.filter((c,i)=>isRel(c,i,n)&&(!c.team||c.team==p.team)&&!(c.exp&&c.exp<Date.now())).map(c=>({...c,st:stFor(c.id,p.team),bonus:bonusOf(c.id)}));
     v.hider=S.cfg.hp>0?{pts:S.cfg.hp,st:stFor('hider',p.team)}:null;v.feed=feedFor(id,p.team);
     v.mates=t.members.filter(m=>m!=id&&S.players[m]).map(m=>({name:S.players[m].name,lat:S.players[m].lat,lng:S.players[m].lng}));
     v.members=t.members.map(m=>S.players[m]?.name);
@@ -343,7 +345,7 @@ function onMsg(c,m){
     else{const p=S.players[m.pid];if(!p)return;p.seen=Date.now();
       if(m.t=='loc'){p.lat=m.lat;p.lng=m.lng;trailAdd(m.pid,m.lat,m.lng)}
       if(m.t=='sub'){const ch=chOf(m.cid),h=m.cid=='hider';
-        if(!ch||S.ended||!['','denied'].includes(stFor(m.cid,p.team))){c.send({t:'err',text:'Submission not accepted'});return}
+        if(!ch||S.ended||!['','denied'].includes(stFor(m.cid,p.team))||(ch.exp&&ch.exp<Date.now())||(ch.at&&ch.at>Date.now())||(ch.team&&ch.team!=p.team)){c.send({t:'err',text:'Submission not accepted'});return}
         if(!h&&S.cfg.prox>0&&(p.lat==null||dist(p,ch)>S.cfg.prox+75)){c.send({t:'err',text:`Too far from the challenge (limit ${S.cfg.prox} m)`});return}
         const id=uid();vids[id]=URL.createObjectURL(new Blob([m.video],{type:m.type||'video/mp4'}));
         S.subs.push({id,pid:m.pid,team:p.team,cid:m.cid,status:'pending',t:Date.now(),media:(m.type||'').startsWith('image')?'image':'video',d:!h&&p.lat!=null?Math.round(dist(p,ch)):null});
@@ -366,7 +368,7 @@ const startGame=()=>{S.startedAt=Date.now();S.ended=false;S.endedAt=null;broadca
 const endGame=()=>{if(confirm('End the game now?')){S.ended=true;S.endedAt=Date.now();broadcast()}};
 const relNext=()=>{S.extra++;broadcast()};
 function rs(id,ok){const s=S.subs.find(x=>x.id==id),n=Date.now();s.status=ok?'approved':'denied';s.at=n;
-  if(ok&&S.cfg.comp=='first'&&s.cid!='hider')S.subs.forEach(o=>{if(o.cid==s.cid&&o.id!=s.id&&o.status=='pending'){o.status='taken';o.at=n}});broadcast()}
+  if(ok&&compOf(s.cid)=='first')S.subs.forEach(o=>{if(o.cid==s.cid&&o.id!=s.id&&o.status=='pending'){o.status='taken';o.at=n}});broadcast()}
 function sendMsg(){const text=$('mx').value.trim();if(!text)return;S.msgs.push({id:uid(),t:Date.now(),to:$('mt').value,text});$('mx').value='';broadcast();toast('Message sent')}
 function sendAdj(){const pts=+$('ap').value,reason=$('ar').value.trim(),team=$('at').value;if(!pts||!reason||!team)return toast('Enter points and a reason');
   S.adj.push({id:uid(),t:Date.now(),team,pts,reason});$('ap').value='';$('ar').value='';broadcast();toast('Adjustment applied')}
@@ -439,24 +441,26 @@ function refresh(){
   drawChallenges();drawPlayers();drawTrails();renderPanel();tick();
 }
 function drawChallenges(){
-  const sig=JSON.stringify(V.challenges.map(c=>[c.id,c.st,c.rel,c.bonus?c.bonus.until:0,V.started,isEnd()]));if(sig==chSig)return;chSig=sig;gCh.clearLayers();
+  const sig=JSON.stringify(V.challenges.map(c=>[c.id,c.st,c.rel,c.bonus?c.bonus.until:0,c.expired,V.started,isEnd()]));if(sig==chSig)return;chSig=sig;gCh.clearLayers();
   V.challenges.forEach(c=>{
-    const off=c.rel===false||c.st=='taken',bo=c.bonus&&c.st=='',colr=c.st=='approved'?'#2ecc71':c.st=='pending'?'#f5a524':off?'#6b7280':bo?'#f5c542':'#5b8cff',
+    const off=c.rel===false||c.st=='taken'||c.expired,bo=c.bonus&&c.st=='',colr=c.st=='approved'?'#2ecc71':c.st=='pending'?'#f5a524':off?'#6b7280':bo?'#f5c542':'#5b8cff',
       g=c.st=='approved'?'check':c.st=='pending'?'clock':off?'x':bo?'star':'video',
       btnH=role=='player'&&V.started&&!isEnd()&&['','denied'].includes(c.st)?`<br><button class="pri" onclick="pick('${c.id}')">${ic('video')}Submit video</button>`:'';
-    L.marker([c.lat,c.lng],{icon:pinIcon(colr,g)}).bindPopup(`<b>${esc(c.name)}</b> <span class="b">${c.pts} pts</span>${c.bonus?` <span class="b wa">×${c.bonus.mult} until ${hm(c.bonus.until)}</span>`:''}<br><span class="mut">${esc(c.desc)}</span><br>${c.rel===false?'<span class="b">Not released yet</span>':badge(c.st)||'<span class="b">Not done</span>'}${btnH}`).addTo(gCh)});
+    L.marker([c.lat,c.lng],{icon:pinIcon(colr,g)}).bindPopup(`<b>${esc(c.name)}</b> <span class="b">${c.pts} pts</span>${c.bonus?` <span class="b wa">×${c.bonus.mult} until ${hm(c.bonus.until)}</span>`:''}${c.exp?` <span class="b">ends ${hm(c.exp)}</span>`:''}${c.team?` <span class="b">team ${esc(c.team)}</span>`:''}<br><span class="mut">${esc(c.desc)}</span><br>${c.expired?'<span class="b no">Expired</span>':c.rel===false?'<span class="b">Not released yet</span>':badge(c.st)||'<span class="b">Not done</span>'}${btnH}`).addTo(gCh)});
 }
 function drawPlayers(){
-  gPl.clearLayers();
-  (role=='admin'?V.players:V.mates).forEach(p=>{if(p.lat==null)return;L.circleMarker([p.lat,p.lng],{radius:8,color:'#fff',weight:2,fillColor:col(p.team||'mate'),fillOpacity:1})
-    .bindTooltip(esc(p.name)+(p.team?' · '+esc(p.team):''),{permanent:true,direction:'top',offset:[0,-8]}).addTo(gPl)});
+  const list=(role=='admin'?V.players:V.mates).filter(p=>p.lat!=null),keep=new Set();
+  list.forEach(p=>{const k=p.id||p.name,lab=esc(p.name)+(p.team?' · '+esc(p.team):'');keep.add(k);let m=plM[k];
+    if(!m)plM[k]=L.circleMarker([p.lat,p.lng],{radius:8,color:'#fff',weight:2,fillColor:col(p.team||'mate'),fillOpacity:1}).bindTooltip(lab,{permanent:true,direction:'top',offset:[0,-8]}).addTo(gPl);
+    else{const ll=m.getLatLng();if(ll.lat!=p.lat||ll.lng!=p.lng)m.setLatLng([p.lat,p.lng]);if(m.getTooltip().getContent()!=lab)m.setTooltipContent(lab)}});
+  for(const k in plM)if(!keep.has(k)){gPl.removeLayer(plM[k]);delete plM[k]}
 }
 function drawTrails(){
   if(role!='admin')return;
   for(const id in S.trails){const a=S.trails[id],p=S.players[id]||{};let l=trailLines[id];
-    if(!showTrails){if(l&&gTr.hasLayer(l))gTr.removeLayer(l);continue}
+    if(!showTrails){if(l&&gTr.hasLayer(l)){gTr.removeLayer(l);l._n=-1}continue}
     if(!l)l=trailLines[id]=L.polyline([],{color:col(p.team||id),weight:3,opacity:.7,interactive:false});
-    if(!gTr.hasLayer(l))l.addTo(gTr);l.setLatLngs(a.map(x=>[x[1],x[2]]))}
+    if(!gTr.hasLayer(l))l.addTo(gTr);if(l._n!=a.length){l._n=a.length;l.setLatLngs(a.map(x=>[x[1],x[2]]))}}
 }
 function setStat(t,k){$('stat').innerHTML=t?`<span class="dot" style="background:${k=='ok'?'var(--ok)':k=='bad'?'var(--bad)':k=='wa'?'var(--warn)':'var(--mut)'}"></span>${t}`:''}
 function tick(){
@@ -471,7 +475,8 @@ function tick(){
   if(ended&&!endShown){endShown=true;showEnd()}
   if(!V.zones)return;
   const z=zoneAt(V.zones,V.startedAt,V.total,now());
-  if(!(rp.on&&ended)){zMask.setLatLngs([BIG,ring(z.cur)]);zCur.setLatLng([z.cur.lat,z.cur.lng]).setRadius(z.cur.r);zNext.setLatLng([z.next.lat,z.next.lng]).setRadius(z.next.r)}
+  const zk=[z.cur.lat,z.cur.lng,z.cur.r,z.next.lat,z.next.lng,z.next.r].join();
+  if(!(rp.on&&ended)&&zk!=lastZk){lastZk=zk;zMask.setLatLngs([BIG,ring(z.cur)]);zCur.setLatLng([z.cur.lat,z.cur.lng]).setRadius(z.cur.r);zNext.setLatLng([z.next.lat,z.next.lng]).setRadius(z.next.r)}
   let s=ended?'Game over':!V.started?'Waiting to start':(z.tn==null?'Final zone':(z.sh?'Zone closing · ':'Next closure in ')+fmt(z.tn)),k=z.sh?'wa':'';
   if(role=='player'&&V.started&&!ended){
     const key=z.next.lat+','+z.next.r;
@@ -492,16 +497,17 @@ function showEnd(){
 function closeEnd(r){$('end').className='';if(r){tab=TABS().length-1;last='';renderPanel()}}
 const pc=()=>S?S.subs.filter(s=>s.status=='pending').length:0;
 function TABS(){
-  const a=role=='admin'?[['Game',tGame],['Review'+(pc()?` (${pc()})`:''),tReview],['Players',tPlayers],['Board',tBoard],['Control',tControl]]:[['Challenges',tCh],['Team',tTeam],['Feed',tFeed],['Board',tBoard]];
+  const a=role=='admin'?[['Game',tGame],['Review'+(pc()?` (${pc()})`:''),tReview],['Players',tPlayers],['Add',tAdd],['Board',tBoard],['Control',tControl]]:[['Challenges',tCh],['Team',tTeam],['Feed',tFeed],['Board',tBoard]];
   if(isEnd())a.push(['Recap',tRecap]);return a}
 function renderPanel(){
   const T=TABS();if(tab>=T.length)tab=0;
   const tb=T.map((t,i)=>`<button class="${i==tab?'on':''}" onclick="tab=${i};last='';renderPanel()">${t[0]}</button>`).join('');
   if($('tabs').innerHTML!=tb)$('tabs').innerHTML=tb;
   if(!V){$('tab').innerHTML='<p class="mut">Connecting…</p>';return}
+  pinMode=role=='admin'&&T[tab][0]=='Add';
   const ae=document.activeElement;if(ae&&$('tab').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
   const h=T[tab][1]();
-  if(h!=last){$('tab').innerHTML=h;last=h;if(T[tab][0]=='Recap')rpBind()}
+  if(h!=last){$('tab').innerHTML=h;last=h;if(T[tab][0]=='Recap')rpBind();if(T[tab][0]=='Add'){updAdd();updPinTxt()}}
 }
 const tBoard=()=>`<table><tr><th>Team</th><th>Points</th><th>Pending</th></tr>${V.board.map(b=>`<tr><td><span class="dot" style="background:${col(b.team)}"></span> ${esc(b.team)}</td><td><b>${b.a}</b></td><td class="mut">+${b.p}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">No teams yet</td></tr>'}</table><p class="mut">Points include bonuses and adjustments.</p>`;
 function tGame(){
@@ -541,7 +547,7 @@ function tCh(){
     h+=`<div class="card" style="display:flex;align-items:center;gap:12px"><span style="display:inline-block;color:var(--acc);transform:rotate(${b}deg)">${ic('arrow',30)}</span><div><div class="mut">Nearest challenge</div><b>${esc(n.c.name)}</b> · ${dm(n.d)}${V.prox>0&&n.d<=V.prox?' <span class="b ok">In range</span>':''}</div></div>`}
   if(V.hider)h+=`<div class="card"><b>Find the hider</b> <span class="b">${V.hider.pts} pts</span> ${badge(V.hider.st)}<div class="mut">Photograph the hider at any time to claim this.${V.rk.length?' Faster teams earn order bonuses.':''}</div>${!ended&&['','denied'].includes(V.hider.st)?btn('camera','Submit photo','pri',"pick('hider')"):''}</div>`;
   if(V.comp=='all'&&V.rk.length)h+=`<div class="mut">Order bonuses: ${V.rk.map((x,i)=>`#${i+1} +${x}%`).join(' · ')}</div>`;
-  return h+(V.challenges.map(c=>`<div class="card"><b>${esc(c.name)}</b> <span class="b">${c.pts} pts</span>${c.bonus?` <span class="b wa">×${c.bonus.mult} until ${hm(c.bonus.until)}</span>`:''} ${badge(c.st)}<div class="mut">${esc(c.desc)}</div>
+  return h+(V.challenges.map(c=>`<div class="card"><b>${esc(c.name)}</b> <span class="b">${c.pts} pts</span>${c.bonus?` <span class="b wa">×${c.bonus.mult} until ${hm(c.bonus.until)}</span>`:''}${c.exp?` <span class="b">ends ${hm(c.exp)}</span>`:''}${c.comp=='first'?' <span class="b">first team only</span>':''} ${badge(c.st)}<div class="mut">${esc(c.desc)}</div>
     ${btn('pin','Show','',`go(${c.lat},${c.lng},17)`)}${!ended&&['','denied'].includes(c.st)?btn('video','Submit video','pri',`pick('${c.id}')`):''}</div>`).join('')||'<p class="mut">No challenges released yet.</p>');
 }
 function tFeed(){
@@ -556,6 +562,49 @@ function tTeam(){
   ${btn('msg','Test alert','',"beep([[660,.15],[880,.2]]);buzz(150)")}
   <h4>Testing</h4><label style="color:var(--fg)"><input type="checkbox" ${testMode?'checked':''} onchange="testMode=this.checked;toast(testMode?'Tap the map to set your location':'Using GPS')">Test mode: tap map to fake my location</label>
   ${btn('back','Leave game','ghost',"localStorage.removeItem('mhs-player');location.reload()")}`;
+}
+
+/* ---------- hider: add challenge mid-game ---------- */
+function tAdd(){
+  const teams=Object.keys(S.teams);
+  return`<h4>Location</h4><div class="mut" id="npc">Tap the map to drop the pin</div>
+  ${btn('locate','Use my location','ghost',"navigator.geolocation.getCurrentPosition(p=>{setPin(p.coords.latitude,p.coords.longitude);go(p.coords.latitude,p.coords.longitude,16)},e=>toast(e.message))")}
+  <h4>Details</h4><input id="nn" placeholder="Name"><input id="nd" placeholder="Description"><input id="np" type="number" min="0" value="20" placeholder="Points">
+  <h4>Release</h4><select id="nw" onchange="updAdd()"><option value="queue">Add to the release queue (follows the game schedule)</option><option value="now">Release now</option><option value="delay">Release after a delay</option></select>
+  <div id="f-nwd"><label>Delay (minutes)</label><input id="nwd" type="number" step="any" value="5"></div>
+  <div id="f-x"><label><input type="checkbox" id="nb" onchange="updAdd()">Timed bonus multiplier</label>
+  <div id="f-nb" class="row"><div><label>Multiplier</label><input id="nbm" type="number" step="any" value="2"></div><div><label>Bonus window (min)</label><input id="nbd" type="number" step="any" value="10"></div></div>
+  <label><input type="checkbox" id="ne" onchange="updAdd()">Disappears after a time limit</label>
+  <div id="f-ne"><label>Available for (minutes after release)</label><input id="nem" type="number" step="any" value="15"></div></div>
+  <h4>Options</h4><label>Visible to</label><select id="nv"><option value="">Everyone</option>${teams.map(t=>`<option value="${esc(t)}">Team ${esc(t)} only</option>`).join('')}</select>
+  <label>Completion rule</label><select id="nc"><option value="">Game default</option><option value="all">Every team can complete</option><option value="first">First team approved claims it</option></select>
+  <div style="margin-top:10px">${btn('plus','Add challenge','pri','addChallenge()')}</div>`;
+}
+function updAdd(){
+  if(!$('nw'))return;const w=$('nw').value,d=(i,v)=>$(i).style.display=v?'':'none';
+  d('f-nwd',w=='delay');d('f-x',w!='queue');d('f-nb',$('nb').checked&&w!='queue');d('f-ne',$('ne').checked&&w!='queue');
+}
+function setPin(lat,lng){
+  newPin={lat,lng};
+  if(newMk)newMk.setLatLng([lat,lng]);else{newMk=L.marker([lat,lng],{icon:pinIcon('#f5c542','plus'),draggable:true}).addTo(map);
+    newMk.on('dragend',()=>{const p=newMk.getLatLng();newPin={lat:p.lat,lng:p.lng};updPinTxt()})}
+  updPinTxt();
+}
+function updPinTxt(){const e=$('npc');if(e)e.textContent=newPin?`${newPin.lat.toFixed(5)}, ${newPin.lng.toFixed(5)} – drag the pin or tap to move it`:'Tap the map to drop the pin'}
+function addChallenge(){
+  if(!newPin)return toast('Tap the map to drop a pin first');
+  const name=$('nn').value.trim(),pts=+$('np').value,w=$('nw').value;
+  if(!name)return toast('Enter a name');if(!(pts>=0))return toast('Enter points');
+  const c={id:'c'+uid(),name,desc:$('nd').value.trim(),pts,lat:newPin.lat,lng:newPin.lng};
+  if($('nv').value)c.team=$('nv').value;if($('nc').value)c.comp=$('nc').value;
+  const start=w=='delay'?Date.now()+(+$('nwd').value||5)*6e4:Date.now();
+  if(w=='delay')c.at=start;if(w=='now')S.forced.push(c.id);
+  if(w!='queue'){
+    if($('nb').checked)S.bonus[c.id]={mult:+$('nbm').value||2,until:start+(+$('nbd').value||10)*6e4};
+    if($('ne').checked)c.exp=start+(+$('nem').value||15)*6e4}
+  S.challenges.push(c);
+  if(w=='now')S.msgs.push({id:uid(),t:Date.now(),to:c.team?'team:'+c.team:'all',text:`New challenge: ${name} (${pts} pts)`+(S.bonus[c.id]?` – ×${S.bonus[c.id].mult} bonus for ${$('nbd').value||10} min!`:'')});
+  if(newMk)map.removeLayer(newMk);newMk=null;newPin=null;last='';broadcast();toast('Challenge added');
 }
 
 /* ---------- recap replay ---------- */
@@ -579,7 +628,7 @@ function rpDraw(){
     const ll=a.slice(0,i).map(p=>[p[1],p[2]]);let head=ll[ll.length-1];
     if(i>0&&i<a.length){const p=a[i-1],q=a[i],f=(cur-p[0])/(q[0]-p[0]||1);head=[lerp(p[1],q[1],f),lerp(p[2],q[2],f)];ll.push(head)}
     it.line.setLatLngs(ll);if(head){it.dot.setLatLng(head);if(!gRep.hasLayer(it.dot))it.dot.addTo(gRep)}else gRep.removeLayer(it.dot)});
-  const z=zoneAt(R.zones,R.start,R.total,cur);
+  const z=zoneAt(R.zones,R.start,R.total,cur);lastZk=null;
   zMask.setLatLngs([BIG,ring(z.cur)]);zCur.setLatLng([z.cur.lat,z.cur.lng]).setRadius(z.cur.r);zNext.setLatLng([z.next.lat,z.next.lng]).setRadius(z.next.r);
   if($('rpt'))$('rpt').textContent=fmt(rp.t*D)+' / '+fmt(D);if($('rpr'))$('rpr').value=rp.t*1000;
 }
