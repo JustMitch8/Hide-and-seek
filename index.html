@@ -17,9 +17,9 @@ html,body{height:100%;margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"I
 .gl{background:var(--glass);border:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;font-weight:650}
 .brand small{color:var(--mut);font-weight:500}
-#theme{margin-left:auto;padding:8px 12px}
-#stat{padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
-#stat:empty{display:none}
+.tb{margin-left:auto;display:flex;gap:6px}#theme,#fs{padding:8px 10px;margin:0}
+
+
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mut);display:inline-block}
 #sheet{position:absolute;z-index:1000;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-height:46vh;display:flex;flex-direction:column;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 #grab{padding:9px 0 5px;cursor:pointer}#grab:after{content:"";display:block;width:38px;height:4px;border-radius:4px;background:var(--line);margin:auto}
@@ -64,7 +64,7 @@ body.basic .leaflet-top{top:0}
 .leaflet-tooltip{background:var(--glass);color:var(--fg);border:1px solid var(--line);box-shadow:none;font-weight:600}
 .leaflet-tooltip-top:before{border-top-color:var(--line)}
 .leaflet-control-attribution{background:rgba(0,0,0,.5)!important;color:#aaa!important;font-size:10px}.leaflet-control-attribution a{color:#9ab!important}
-#clock{padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}#clock:empty{display:none}
+
 #clock.urgent{animation:ug 1s infinite;border-color:var(--bad)}@keyframes ug{50%{box-shadow:0 0 18px rgba(255,93,93,.7)}}
 #cd{position:fixed;inset:0;z-index:2500;pointer-events:none;display:flex;align-items:center;justify-content:center}
 #cd.vg{box-shadow:inset 0 0 120px 20px rgba(255,60,60,.35);animation:vg 2s infinite}@keyframes vg{50%{box-shadow:inset 0 0 160px 40px rgba(255,60,60,.55)}}
@@ -78,10 +78,28 @@ body.basic .leaflet-top{top:0}
 .rk .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(255,255,255,.1)}
 .rk.f .n{background:linear-gradient(135deg,#f5c542,#ff9f43);color:#000}.rk b:last-child{margin-left:auto}
 input[type=range]{padding:0;border:0;background:none}
+#chips{display:none;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.chip{padding:6px 12px;border-radius:14px;display:flex;align-items:center;gap:8px;min-height:46px;min-width:0}
+.chip:empty{visibility:hidden}.chip>div{min-width:0}
+.chip small{display:block;font-size:11px;color:var(--mut);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.chip b{display:block;font-size:17px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip>b{font-size:14px}.chip .dot{flex:none}
+#sheet{max-height:none;height:42vh;overflow:hidden}
+#panel{flex:1;min-height:0}
+#grab{padding:12px 0 8px;cursor:grab;touch-action:none;flex:none}#grab:after{width:46px;height:5px;border-radius:5px}
+body.basic #sheet{max-height:none}body.basic #grab{display:block}
+#sheet.peek #panel{overflow:hidden}
+.tabsw{position:sticky;top:0;z-index:3;background:var(--glass);padding-bottom:8px}
+.tabs{position:relative;top:auto;margin:0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tf{position:absolute;top:0;bottom:8px;width:36px;display:none;align-items:center;pointer-events:none;z-index:4;color:var(--fg)}
+.tf.l{left:0;justify-content:flex-start;padding-left:6px;border-radius:14px 0 0 14px;background:linear-gradient(90deg,var(--glass) 40%,transparent)}
+.tf.r{right:0;justify-content:flex-end;padding-right:6px;border-radius:0 14px 14px 0;background:linear-gradient(270deg,var(--glass) 40%,transparent)}
+.tf.on{display:flex}.tf.r svg{animation:nud 1.6s infinite}@keyframes nud{50%{transform:translateX(3px)}}
+.tabs button.nw:after{content:"";width:7px;height:7px;border-radius:50%;background:var(--bad);display:inline-block;margin-left:2px}
 </style></head><body class="modern">
-<div id="top"><div class="brand gl"><span id="logo"></span><span>Hide &amp; Seek <small>Melbourne</small></span></div><button id="theme" class="gl" onclick="toggleTheme()"></button><div id="clock" class="gl"></div><div id="stat" class="gl"></div></div>
+<div id="top"><div class="brand gl"><span id="logo"></span><span>Hide &amp; Seek <small>Melbourne</small></span></div><div class="tb"><button id="theme" class="gl" onclick="toggleTheme()"></button><button id="fs" class="gl" onclick="toggleSheet()" aria-label="Toggle panel"></button></div><div id="chips"><div id="clock" class="gl chip"></div><div id="stat" class="gl chip"></div></div></div>
 <div id="map"></div>
-<div id="sheet" class="gl"><div id="grab" onclick="$('sheet').classList.toggle('min')"></div><div id="panel"></div></div>
+<div id="sheet" class="gl"><div id="grab"></div><div id="panel"></div></div>
 <div id="toast"></div><div id="cd"></div><div id="end"></div>
 <input type="file" id="fileIn" accept="video/*" hidden>
 <script>
@@ -107,7 +125,7 @@ plus:'<path d="M12 5v14M5 12h14"/>',list:'<path d="M4 6h16M4 12h16M4 18h16"/>',
 locate:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
 back:'<path d="M15 5l-7 7 7 7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
-upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',arrow:'<path d="M12 19V5M6 11l6-6 6 6"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',pm:'<path d="M12 5v6M9 8h6M9 17h6"/>',pause:'<path d="M8 5v14M16 5v14"/>',game:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M16 11h.01M18 14h.01"/>'};
+upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',arrow:'<path d="M12 19V5M6 11l6-6 6 6"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',pm:'<path d="M12 5v6M9 8h6M9 17h6"/>',pause:'<path d="M8 5v14M16 5v14"/>',expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',shrink:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',game:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5M16 11h.01M18 14h.01"/>'};
 const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 const btn=(n,t,cls,oc)=>`<button class="${cls||''}" onclick="${oc}">${ic(n)}${t}</button>`;
 const ST={approved:['ok','Approved'],pending:['wa','Pending review'],denied:['no','Denied – retry'],taken:['no','Claimed by another team']};
@@ -189,6 +207,43 @@ let RC=null,showTrails=true,seen=null,wl=null,endShown=false,lastOut=0,prevOut=f
 const rp={t:0,play:false,speed:60,iv:null,items:[],R:null,on:false};
 const gTr=L.layerGroup().addTo(map),gRep=L.layerGroup().addTo(map),trailLines={};
 const plM={};let lastZk=null,pinMode=false,newPin=null,newMk=null;
+let recapSeen=false,lastTb='',zbusy=false,zst=0;
+map.on('zoomstart',()=>{zbusy=true;zst=Date.now()});
+map.on('zoomend',()=>{zbusy=false;lastZk=null;if(V){drawChallenges();drawPlayers();drawTrails();tick()}});
+const fmtc=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=s/3600|0,m=s%3600/60|0,ss=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${ss}`:`${m}:${ss}`};
+const chipsShow=()=>{$('chips').style.display=($('clock').innerHTML||$('stat').innerHTML)?'grid':'none'};
+/* bottom sheet: fixed height per state, drag to resize, button to hide */
+const sh={s:'half',prev:'half'},SHH={peek:()=>118,half:()=>Math.round(innerHeight*.42),full:()=>Math.round(innerHeight*.86-70)};
+function setSheet(s,anim=true){
+  sh.s=s;const e=$('sheet');e.style.transition=anim?'height .25s ease':'none';e.classList.toggle('peek',s=='peek');
+  if(s=='hide')e.style.display='none';else{e.style.display='flex';e.style.height=SHH[s]()+'px'}
+  $('fs').innerHTML=ic(s=='hide'?'shrink':'expand',18);setTimeout(()=>{map.invalidateSize();tabFade()},300);
+}
+function toggleSheet(){if(sh.s=='hide')setSheet(sh.prev||'half');else{sh.prev=sh.s;setSheet('hide')}}
+(function(){
+  const g=$('grab'),e=$('sheet');let y0,h0,moved=false,drag=false;
+  g.addEventListener('pointerdown',ev=>{drag=true;moved=false;y0=ev.clientY;h0=e.offsetHeight;g.setPointerCapture(ev.pointerId);e.style.transition='none'});
+  g.addEventListener('pointermove',ev=>{if(!drag)return;const dy=y0-ev.clientY;if(Math.abs(dy)>6)moved=true;if(moved)e.style.height=Math.max(SHH.peek()-20,Math.min(SHH.full()+20,h0+dy))+'px'});
+  const up=()=>{if(!drag)return;drag=false;const h=e.offsetHeight;
+    setSheet(!moved?(sh.s=='half'?'full':'half'):['peek','half','full'].sort((a,b)=>Math.abs(SHH[a]()-h)-Math.abs(SHH[b]()-h))[0])};
+  g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+  addEventListener('resize',()=>sh.s!='hide'&&setSheet(sh.s,false));
+})();
+/* tabs with scroll hints */
+const TABHTML='<div class="tabsw"><div class="tabs" id="tabs"></div><i class="tf l">'+ic('back',16)+'</i><i class="tf r"><span style="display:inline-block;transform:rotate(180deg)">'+ic('back',16)+'</span></i></div><div id="tab"></div>';
+function mountTabs(){P.innerHTML=TABHTML;lastTb='';$('tabs').addEventListener('scroll',tabFade,{passive:true})}
+function tabFade(){const t=$('tabs'),l=document.querySelector('.tf.l'),r=document.querySelector('.tf.r');if(!t||!l)return;
+  l.classList.toggle('on',t.scrollLeft>4);r.classList.toggle('on',t.scrollLeft+t.clientWidth<t.scrollWidth-4)}
+function centerTab(){const t=$('tabs'),b=t&&t.querySelector('.on');if(b)t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}
+function selTab(i){tab=i;last='';renderPanel();centerTab()}
+function exitGame(nw){
+  const adm=role=='admin';
+  if(adm&&!confirm(nw?'Start a new game? The current game will be cleared.':'Exit and clear this game?'))return;
+  localStorage.removeItem(adm?'mhs-admin':'mhs-player');
+  try{peer&&peer.destroy()}catch(e){}
+  conns={};vids={};S=null;conn=null;home();if(nw&&adm)setup();
+}
+
 const AL=Object.assign({haptic:true,sound:true,zone:true,out:true},JSON.parse(localStorage.getItem('mhs-alerts')||'{}'));
 const setAl=(k,v)=>{AL[k]=v;localStorage.setItem('mhs-alerts',JSON.stringify(AL))};
 let _ac;const ac=()=>_ac||(_ac=(window.AudioContext||window.webkitAudioContext)?new(window.AudioContext||window.webkitAudioContext)():null);
@@ -206,8 +261,8 @@ function brg(a,b){const r=Math.PI/180,y=Math.sin((b.lng-a.lng)*r)*Math.cos(b.lat
 /* ---------- home / setup ---------- */
 function clearGame(){[zMask,zCur,zNext].forEach(z=>map.removeLayer(z));[gCh,gPl,gMe,gTr,gRep].forEach(g=>g.clearLayers());Object.keys(trailLines).forEach(k=>delete trailLines[k]);Object.keys(plM).forEach(k=>delete plM[k]);lastZk=null;if(newMk)map.removeLayer(newMk);pinMode=false;newPin=null;newMk=null;
   if(hideMk){map.removeLayer(hideMk);hideMk=null}if(setupMk){map.removeLayer(setupMk);setupMk=null}
-  clearInterval(rp.iv);rp.on=false;rp.R=null;RC=null;seen=null;endShown=false;warned={};prevOut=false;cdLast=-1;chSig='';
-  $('end').className='';$('cd').innerHTML='';$('cd').className='';$('clock').innerHTML='';}
+  recapSeen=false;lastTb='';clearInterval(rp.iv);rp.on=false;rp.R=null;RC=null;seen=null;endShown=false;warned={};prevOut=false;cdLast=-1;chSig='';
+  $('end').className='';$('cd').innerHTML='';$('cd').className='';$('clock').innerHTML='';chipsShow();}
 function home(){
   setupMode=false;role=null;V=null;clearGame();$('stat').innerHTML='';
   const pc=JSON.parse(localStorage.getItem('mhs-player')||'null');
@@ -264,7 +319,7 @@ function resume(){S=Object.assign({bonus:{},forced:[],msgs:[],adj:[],trails:{}},
 /* ---------- HOST ---------- */
 function startHost(){
   role='admin';tab=0;last='';clearGame();wake();
-  P.innerHTML='<div class="tabs" id="tabs"></div><div id="tab"></div>';
+  mountTabs();
   peer=new Peer('mhs-'+S.code);
   peer.on('error',e=>toast('Network: '+e.type+(e.type=='unavailable-id'?' (game open elsewhere?)':''),5000));
   peer.on('connection',c=>c.on('data',m=>onMsg(c,m)));
@@ -397,7 +452,7 @@ function feedAlert(x){
 }
 function startPlayer(c){
   role='player';tab=0;last='';V=null;pCfg=c;clearGame();[zMask,zCur,zNext].forEach(z=>z.addTo(map));wake();
-  P.innerHTML='<div class="tabs" id="tabs"></div><div id="tab"></div>';renderPanel();
+  mountTabs();renderPanel();
   if(peer)peer.destroy();
   peer=new Peer();
   peer.on('error',e=>{toast('Network: '+e.type,4000);if(e.type=='peer-unavailable')setStat('Game code not found')});
@@ -438,7 +493,8 @@ const endAt=()=>V.startedAt+V.total;
 const isEnd=()=>!!V&&(V.ended||(V.started&&now()>=endAt()));
 function refresh(){
   if(role=='admin')V=adminView();if(!V)return;
-  drawChallenges();drawPlayers();drawTrails();renderPanel();tick();
+  if(!(zbusy&&Date.now()-zst<4000)){drawChallenges();drawPlayers();drawTrails()}
+  renderPanel();tick();
 }
 function drawChallenges(){
   const sig=JSON.stringify(V.challenges.map(c=>[c.id,c.st,c.rel,c.bonus?c.bonus.until:0,c.expired,V.started,isEnd()]));if(sig==chSig)return;chSig=sig;gCh.clearLayers();
@@ -462,47 +518,51 @@ function drawTrails(){
     if(!l)l=trailLines[id]=L.polyline([],{color:col(p.team||id),weight:3,opacity:.7,interactive:false});
     if(!gTr.hasLayer(l))l.addTo(gTr);if(l._n!=a.length){l._n=a.length;l.setLatLngs(a.map(x=>[x[1],x[2]]))}}
 }
-function setStat(t,k){$('stat').innerHTML=t?`<span class="dot" style="background:${k=='ok'?'var(--ok)':k=='bad'?'var(--bad)':k=='wa'?'var(--warn)':'var(--mut)'}"></span>${t}`:''}
+function setStat(l,k,t){
+  $('stat').innerHTML=l?`<span class="dot" style="background:${k=='ok'?'var(--ok)':k=='bad'?'var(--bad)':k=='wa'?'var(--warn)':'var(--mut)'}"></span>`+(t?`<div><small>${l}</small><b>${t}</b></div>`:`<b>${l}</b>`):'';chipsShow()}
 function tick(){
   if(!V)return;const ended=isEnd(),ck=$('clock');
-  let rem=V.started&&!ended?endAt()-now():null;
-  ck.innerHTML=!V.started?'':ended?'<span class="dot"></span>Ended':`<span class="dot" style="background:${rem<6e4?'var(--bad)':rem<3e5?'var(--warn)':'var(--ok)'}"></span>Ends in <b>${fmt(rem)}</b>`;
-  ck.className='gl'+(rem!=null&&rem<6e4?' urgent':'');
+  const rem=V.started&&!ended?endAt()-now():null;
+  ck.innerHTML=!V.started?'':ended?'<span class="dot"></span><b>Game ended</b>':`<span class="dot" style="background:${rem<6e4?'var(--bad)':rem<3e5?'var(--warn)':'var(--ok)'}"></span><div><small>Ends in</small><b>${fmtc(rem)}</b></div>`;
+  ck.className='gl chip'+(rem!=null&&rem<6e4?' urgent':'');
   const cd=$('cd'),sec=rem!=null?Math.ceil(rem/1000):-1;cd.className=rem!=null&&rem<=6e4?'vg':'';
   if(sec!=cdLast){cdLast=sec;
     if(sec==60||sec==30)notify(null,sec+' seconds left',[[660,.2],[660,.2]],[200]);
     if(sec>0&&sec<=10){cd.innerHTML=`<div class="num">${sec}</div>`;beep([[880,.12,.3]]);buzz(40)}else cd.innerHTML=''}
   if(ended&&!endShown){endShown=true;showEnd()}
-  if(!V.zones)return;
-  const z=zoneAt(V.zones,V.startedAt,V.total,now());
+  if(!V.zones){chipsShow();return}
+  const z=zoneAt(V.zones,V.startedAt,V.total,now()),zb=zbusy&&Date.now()-zst<4000;
   const zk=[z.cur.lat,z.cur.lng,z.cur.r,z.next.lat,z.next.lng,z.next.r].join();
-  if(!(rp.on&&ended)&&zk!=lastZk){lastZk=zk;zMask.setLatLngs([BIG,ring(z.cur)]);zCur.setLatLng([z.cur.lat,z.cur.lng]).setRadius(z.cur.r);zNext.setLatLng([z.next.lat,z.next.lng]).setRadius(z.next.r)}
-  let s=ended?'Game over':!V.started?'Waiting to start':(z.tn==null?'Final zone':(z.sh?'Zone closing · ':'Next closure in ')+fmt(z.tn)),k=z.sh?'wa':'';
+  if(!(rp.on&&ended)&&zk!=lastZk&&!zb){lastZk=zk;zMask.setLatLngs([BIG,ring(z.cur)]);zCur.setLatLng([z.cur.lat,z.cur.lng]).setRadius(z.cur.r);zNext.setLatLng([z.next.lat,z.next.lng]).setRadius(z.next.r)}
+  let lab,tm='',k=z.sh?'wa':'';
+  if(ended)lab='Game over';else if(!V.started)lab='Waiting to start';else if(z.tn==null)lab='Final zone';else{lab=z.sh?'Closing':'Next closure';tm=fmtc(z.tn)}
   if(role=='player'&&V.started&&!ended){
     const key=z.next.lat+','+z.next.r;
     if(z.tn!=null&&!z.sh&&z.tn<=6e4&&!warned['w'+key]){warned['w'+key]=1;notify('zone','Zone starts closing in 1 minute',[[660,.18],[660,.18]],[200])}
     if(z.sh&&!warned['s'+key]){warned['s'+key]=1;notify('zone','The zone is closing – move!',[[880,.2],[660,.2],[440,.3]],[300,100,300])}
     const inz=me?dist(me,z.cur)<=z.cur.r:true;
     if(!inz&&(!prevOut||Date.now()-lastOut>20000)){lastOut=Date.now();notify('out','You are outside the zone!',[[300,.25,.35],[300,.25,.35],[300,.25,.35]],[500,150,500])}
-    prevOut=!inz;if(me){s=(inz?'In zone · ':'Outside zone · ')+s;k=inz?'ok':'bad'}}
-  setStat(s,ended?'':k);
+    prevOut=!inz;if(me){lab=(inz?'In zone · ':'OUTSIDE · ')+lab;k=inz?'ok':'bad'}}
+  setStat(lab,ended?'':k,tm);
 }
 setInterval(tick,1000);
 function showEnd(){
   const e=$('end');e.className='show';e.innerHTML='<div class="t1">TIME\'S UP</div><div class="t2" id="endres"></div>';
   beep([[523,.3],[392,.3],[262,.9,.35]]);buzz([400,100,400,100,800]);
   setTimeout(()=>{const b=V.board;$('endres').innerHTML=(b.length?`<p class="mut" style="margin:0">Winner</p><h2 style="margin:0 0 12px">${esc(b[0].team)}</h2>`+b.map((t,i)=>`<div class="rk ${i?'':'f'}"><span class="n">${i+1}</span><b>${esc(t.team)}</b><b>${t.a} pts</b></div>`).join(''):'<p class="mut">No teams played.</p>')
-    +`<div style="margin-top:14px">${btn('replay','Watch the replay','pri','closeEnd(1)')}${btn('x','Close','ghost','closeEnd(0)')}</div>`},2400);
+    +`<div style="margin-top:14px">${btn('replay','Watch the replay','pri','closeEnd(1)')}${role=='admin'?btn('plus','New game','',"closeEnd(0);exitGame(1)"):btn('back','Exit','',"closeEnd(0);exitGame()")}${btn('x','Close','ghost','closeEnd(0)')}</div>`},2400);
 }
-function closeEnd(r){$('end').className='';if(r){tab=TABS().length-1;last='';renderPanel()}}
+function closeEnd(r){$('end').className='';if(r)selTab(TABS().length-1)}
 const pc=()=>S?S.subs.filter(s=>s.status=='pending').length:0;
 function TABS(){
   const a=role=='admin'?[['Game',tGame],['Review'+(pc()?` (${pc()})`:''),tReview],['Players',tPlayers],['Add',tAdd],['Board',tBoard],['Control',tControl]]:[['Challenges',tCh],['Team',tTeam],['Feed',tFeed],['Board',tBoard]];
   if(isEnd())a.push(['Recap',tRecap]);return a}
 function renderPanel(){
-  const T=TABS();if(tab>=T.length)tab=0;
-  const tb=T.map((t,i)=>`<button class="${i==tab?'on':''}" onclick="tab=${i};last='';renderPanel()">${t[0]}</button>`).join('');
-  if($('tabs').innerHTML!=tb)$('tabs').innerHTML=tb;
+  if(!role||!$('tabs'))return;
+  const T=TABS();if(tab>=T.length)tab=0;if(T[tab][0]=='Recap')recapSeen=true;
+  const tb=T.map((t,i)=>`<button class="${i==tab?'on':''}${t[0]=='Recap'&&!recapSeen&&i!=tab?' nw':''}" onclick="selTab(${i})">${t[0]}</button>`).join('');
+  if(tb!=lastTb){lastTb=tb;const sl=$('tabs').scrollLeft;$('tabs').innerHTML=tb;$('tabs').scrollLeft=sl}
+  tabFade();
   if(!V){$('tab').innerHTML='<p class="mut">Connecting…</p>';return}
   pinMode=role=='admin'&&T[tab][0]=='Add';
   const ae=document.activeElement;if(ae&&$('tab').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
@@ -518,7 +578,7 @@ function tGame(){
   Rule: ${S.cfg.comp=='first'?'first team approved claims it':'every team can complete each'}${S.cfg.rk.length&&S.cfg.comp=='all'?' · order bonuses '+S.cfg.rk.join('/')+'%':''}<br>
   Range limit: ${S.cfg.prox?S.cfg.prox+' m':'none'} · Hider sighting: ${S.cfg.hp?S.cfg.hp+' pts':'off'}<br>Zone: ${(S.cfg.R0/1000).toFixed(1)} km → ${S.cfg.Rn} m over ${S.cfg.total/6e4} min, ${S.cfg.n} closures</div>
   ${bs?`<div class="card"><div class="mut">Active bonuses</div>${bs}</div>`:''}
-  ${!S.startedAt?btn('play','Start game','pri','startGame()'):S.ended?'<b>Game ended – see Recap</b>':btn('stop','End game','','endGame()')}
+  ${!S.startedAt?btn('play','Start game','pri','startGame()'):S.ended?'<b>Game ended – see Recap</b><br>'+btn('plus','Start a new game','pri','exitGame(1)')+btn('back','Exit','ghost','exitGame()'):btn('stop','End game','','endGame()')}
   ${S.startedAt&&!S.ended?btn('plus','Release next challenge','','relNext()'):''}<p class="mut">Keep this page open (the screen is kept awake).</p>`;
 }
 function tReview(){
@@ -561,7 +621,7 @@ function tTeam(){
   <h4>Alerts</h4>${chk('haptic','Vibration'+(navigator.vibrate?'':' (not supported on this device)'))}${chk('sound','Sound')}${chk('zone','Zone closing alerts')}${chk('out','Outside-zone alerts')}
   ${btn('msg','Test alert','',"beep([[660,.15],[880,.2]]);buzz(150)")}
   <h4>Testing</h4><label style="color:var(--fg)"><input type="checkbox" ${testMode?'checked':''} onchange="testMode=this.checked;toast(testMode?'Tap the map to set your location':'Using GPS')">Test mode: tap map to fake my location</label>
-  ${btn('back','Leave game','ghost',"localStorage.removeItem('mhs-player');location.reload()")}`;
+  ${btn('back','Leave game','ghost','exitGame()')}`;
 }
 
 /* ---------- hider: add challenge mid-game ---------- */
@@ -611,7 +671,8 @@ function addChallenge(){
 const tRecap=()=>(role=='player'&&!RC)?'<p class="mut">Loading recap…</p>':`<div class="card"><div class="mut">Game replay</div>
   <input type="range" id="rpr" min="0" max="1000" value="0" oninput="rpSeek(this.value)"><div class="mut" id="rpt"></div>
   <button id="rpp" class="pri" onclick="rpPlay()">${ic('play')}Play</button><select id="rps" style="width:auto" onchange="rp.speed=+this.value"><option value="30">30×</option><option value="60" selected>60×</option><option value="120">120×</option><option value="300">300×</option></select></div>
-  ${(role=='admin'?recapData():RC).trails.map(t=>`<span class="b" style="color:${col(t.team)}">${esc(t.name)} · ${esc(t.team)}</span> `).join('')}`;
+  ${(role=='admin'?recapData():RC).trails.map(t=>`<span class="b" style="color:${col(t.team)}">${esc(t.name)} · ${esc(t.team)}</span> `).join('')}
+  <div style="margin-top:12px">${role=='admin'?btn('plus','New game','pri','exitGame(1)'):''}${btn('back','Exit game','ghost','exitGame()')}</div>`;
 function rpBind(){
   const R=role=='admin'?recapData():RC;if(!R||!$('rpr'))return;
   clearInterval(rp.iv);rp.play=false;rp.R=R;rp.on=true;rp.t=0;gRep.clearLayers();
@@ -623,7 +684,7 @@ function rpBind(){
   map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[30,90],paddingBottomRight:[30,280],maxZoom:16});rpDraw();
 }
 function rpDraw(){
-  const R=rp.R;if(!R)return;const D=R.end-R.start,cur=R.start+rp.t*D;
+  const R=rp.R;if(!R||zbusy)return;const D=R.end-R.start,cur=R.start+rp.t*D;
   rp.items.forEach(it=>{const a=it.tr.pts;let i=0;while(i<a.length&&a[i][0]<=cur)i++;
     const ll=a.slice(0,i).map(p=>[p[1],p[2]]);let head=ll[ll.length-1];
     if(i>0&&i<a.length){const p=a[i-1],q=a[i],f=(cur-p[0])/(q[0]-p[0]||1);head=[lerp(p[1],q[1],f),lerp(p[2],q[2],f)];ll.push(head)}
@@ -639,5 +700,6 @@ function rpPlay(){
   if($('rpp'))$('rpp').innerHTML=rp.play?ic('pause')+'Pause':ic('play')+'Play';
 }
 setTheme(localStorage.getItem('mhs-theme')||'modern');
+setSheet('half',false);
 home();
 </script></body></html>
